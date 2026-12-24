@@ -1,5 +1,17 @@
+
 {
-  "name":"campus-smart-navigation","version":"1.0.0","private":true,
-  "scripts":{"dev":"concurrently \"npm run server\" \"npm run client\"","server":"npm --prefix server run dev","client":"npm --prefix client run dev","install:all":"npm install && npm --prefix server install && npm --prefix client install"},
-  "devDependencies":{"concurrently":"^9.1.2"}
+  "name": "campus-smart-navigation",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently \"npm run server\" \"npm run client\"",
+    "server": "npm --prefix server run dev",
+    "client": "npm --prefix client run dev",
+    "build": "npm --prefix client install && npm --prefix client run build",
+    "start": "npm --prefix server start",
+    "install:all": "npm install && npm --prefix server install && npm --prefix client install"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  }
 }
