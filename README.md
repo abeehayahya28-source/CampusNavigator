@@ -7,7 +7,7 @@ A full-stack web adaptation of the uploaded C++ DSA semester project. The origin
 - PostgreSQL 14+
 
 ## 1. Create the database
-Create a PostgreSQL database named `campus_navigator`, then run `server/sql/schema.sql` in it (pgAdmin Query Tool or psql).
+Create a PostgreSQL database named `campus_navigator`. The server creates the tables from `server/sql/schema.sql` when it starts.
 
 ## 2. Configure the backend
 ```bash
@@ -25,6 +25,9 @@ npm --prefix client install
 npm run dev
 ```
 Open http://localhost:5173. The API runs at http://localhost:5000.
+
+## Production
+`npm run build` installs both apps and builds the client; `npm start` serves the website and the API from one process on `PORT`. Set `DATABASE_URL` to a PostgreSQL connection string.
 
 ## 4. Load sample campus data
 On an empty database, click **Load sample campus** in the overview. You can also load the sample dataset by running this once while the API is running:

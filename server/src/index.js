@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import express from 'express';import cors from 'cors';import pg from 'pg';
+import {readFile} from 'node:fs/promises';import {fileURLToPath} from 'node:url';
 import {buildGraph,shortestRoute,fewestStops,connectedAreas,eventOrder,HashTable,Stack} from './algorithms.js';
 const {Pool}=pg;const app=express();app.use(cors());app.use(express.json());
 const pool=new Pool({connectionString:process.env.DATABASE_URL,ssl:process.env.DATABASE_URL?.includes('sslmode=require')?{rejectUnauthorized:false}:undefined});
@@ -21,4 +22,6 @@ app.post('/api/events/:id/route',async(q,s)=>{const from=Number(q.body.from_id);
 app.get('/api/history',(_q,s)=>s.json({actions:actionHistory.toArray(),routes:routeHistory.toArray()}));
 app.post('/api/undo',async(_q,s)=>{const a=actionHistory.pop();if(!a)return s.json({success:false,message:'Nothing to undo'});try{if(a.type==='location.add')await pool.query('DELETE FROM locations WHERE id=$1',[a.id]);else if(a.type==='road.add')await pool.query('DELETE FROM roads WHERE id=$1',[a.id]);else if(a.type==='road.block')await pool.query('UPDATE roads SET blocked=$2 WHERE id=$1',[a.id,a.previous]);else return s.json({success:false,message:'This action cannot be undone in this session'});s.json({success:true,action:a});}catch(e){s.status(500).json({error:e.message});}});
 app.get('/api/connectivity',async(_q,s)=>{const d=await snapshot(),areas=connectedAreas(buildGraph(d.locations,d.roads));s.json({connected:areas.length<=1,areaCount:areas.length,areas:areas.map(a=>a.map(id=>d.locations.find(l=>l.id===id)?.name))});});
+app.use(express.static(fileURLToPath(new URL('../../client/dist',import.meta.url))));
+try{await pool.query(await readFile(new URL('../sql/schema.sql',import.meta.url),'utf8'));}catch(e){console.error('Database setup failed:',e.message||e.code);}
 const port=process.env.PORT||5000;app.listen(port,()=>console.log(`Campus API running on http://localhost:${port}`));
